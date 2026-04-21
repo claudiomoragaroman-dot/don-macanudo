@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Repaso de Don Macanudo!</title>
+    
+    <!-- Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React y ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel para compilar JSX en el navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Ocultar barra de scroll para efecto TikTok */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceShort {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .animate-bounce-short {
+            animation: bounceShort 0.8s ease-in-out infinite;
+        }
+        .animate-spin-slow {
+            animation: spinSlow 8s linear infinite;
+        }
+
+        /* Prevenir el rebote del scroll en iOS (Opcional, mejora la experiencia App) */
+        body {
+            overscroll-behavior-y: none;
+        }
+    </style>
+</head>
+<body class="bg-pink-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Datos del libro
+        const resumen = {
+            comienzo: "Clemencia (la narradora) vive en la playa de Santa Pereza con su mamá, que es lavandera. Un verano conoce a Pedro (un niño amable y rico) y a Blanca (una niña rica, pero mandona y pesada). También conocemos a Don Macanudo, un ex-probador de antídotos que ahora es el 'guardián de la playa', cuidando a los niños y los quitasoles.",
+            desarrollo: "Los niños viven muchas aventuras divertidas pero accidentadas junto a Don Macanudo: se indigestan con unos helados gigantes llamados 'Engordelados' y Don Macanudo los rescata; hacen una fogata donde Blanca se quema un poco el pelo; participan en un concurso de castillos de arena; y pasean a caballo. En todas estas, Blanca suele portarse mal y su papá (un señor muy enojón) culpa a Don Macanudo de todo, prohibiendo a los niños acercarse a él.",
+            final: "Ocurre un fuerte terremoto y alerta de tsunami. Don Macanudo, para proteger a Blanca (ya que sus papás no estaban), se la lleva a su casa que está en lo alto del cerro. El papá de Blanca cree que la secuestró y quiere meterlo a la cárcel. En el juicio final, Clemencia le entrega al papá de Blanca un caballo de juguete (que era de su padre fallecido). El papá de Blanca se emociona porque reconoce el juguete: era suyo y él se lo había regalado al papá de Clemencia cuando eran niños. Esto le ablanda el corazón, retira los cargos, pide perdón, contrata a Don Macanudo como jardinero y todos terminan felices. (¡Ah! Y Clemencia y Pedro se dan un beso)."
+        };
+
+        const personajes = [
+            { nombre: "Clemencia", emoji: "👧🏽", desc: "La narradora. Una niña humilde, usa lentes, es muy observadora y tímida. Le gusta mucho Pedro y extraña a su papá que falleció." },
+            { nombre: "Pedro (José Pedro)", emoji: "👦🏻", desc: "Un niño rico pero de muy buen corazón. Es amable con todos, buen nadador y le gusta pasar tiempo con Clemencia." },
+            { nombre: "Blanca", emoji: "👱🏻‍♀️", desc: "Niña rica, al principio es mandona, pesada y envidiosa. En el fondo, actúa así porque sus papás pelean mucho y se siente muy sola." },
+            { nombre: "Don Macanudo", emoji: "🦸🏽‍♂️", desc: "El guardián de la bahía. Un hombre mayor, gracioso, le faltan dientes y es un poco torpe, pero muy valiente y de gran corazón. Siempre protege a los niños." },
+            { nombre: "Papá de Blanca", emoji: "😠", desc: "Un señor con cejas muy fruncidas, siempre enojado y desconfiado. Al final de la historia cambia, gracias al recuerdo de su infancia." }
+        ];
+
+        const ensenanzas = [
+            { titulo: "Las apariencias engañan", texto: "Don Macanudo parecía torpe o 'retrasado' (como le decía Blanca), pero en realidad era un héroe dispuesto a dar su vida por los niños." },
+            { titulo: "El dinero no compra la felicidad", texto: "Blanca tenía muchos juguetes y una mansión, pero era infeliz porque sus papás peleaban. Clemencia era pobre, pero tenía el amor incondicional de su mamá." },
+            { titulo: "El perdón y la amistad cambian corazones", texto: "El papá de Blanca era muy malo, pero el recuerdo de su vieja amistad con el papá de Clemencia lo hizo volver a ser un hombre bueno." },
+            { titulo: "En qué nos ayuda en el día a día:", texto: "Nos enseña a no ser prejuiciosos con nuestros compañeros, a ser agradecidos por nuestra familia, y a entender que si un niño es 'pesado' o hace bullying (como Blanca al principio), a veces es porque tiene pena en su corazón y necesita un amigo." }
+        ];
+
+        const nivelesQuiz = [
+            {
+                nivel: 1,
+                titulo: "Personajes y el Comienzo",
+                premio: { icono: "🏅", nombre: "Medalla de la Amistad" },
+                preguntas: [
+                    { q: "¿Cómo se llama la niña que cuenta la historia?", opciones: ["Blanca", "Clemencia", "Mía", "Sibutramina"], correcta: 1 },
+                    { q: "¿Dónde vive Clemencia?", opciones: ["En la ciudad", "En el bosque", "En la playa Santa Pereza", "En una isla seca"], correcta: 2 },
+                    { q: "¿En qué trabajaba la mamá de Clemencia?", opciones: ["Vendedora de helados", "Lavandera", "Doctora", "Profesora"], correcta: 1 },
+                    { q: "¿Cuál es el verdadero nombre de Pedro?", opciones: ["Juan Pedro", "José Pedro", "Luis Pedro", "Pedro Pablo"], correcta: 1 },
+                    { q: "¿De qué trabajaba Don Macanudo antes de estar en la playa?", opciones: ["Salvavidas profesional", "Pescador", "En la fábrica de antídotos Bob y Ben", "Marinero"], correcta: 2 },
+                    { q: "¿Qué efecto le causó a Don Macanudo el Antídoto Antitodo?", opciones: ["Lo dejó macanudo", "Le dio poderes mágicos", "Lo hizo volar", "Lo hizo millonario"], correcta: 0 },
+                    { q: "¿Qué problema tenía el papá de Clemencia antes de irse?", opciones: ["Era muy enojón", "Bebía mucho alcohol", "No le gustaba la playa", "Peleaba con los vecinos"], correcta: 1 },
+                    { q: "¿Qué juguete le dejó de recuerdo el papá a Clemencia?", opciones: ["Una muñeca", "Un barco", "Un caballo de juguete", "Una estrella de mar"], correcta: 2 },
+                    { q: "¿Cómo se comportaba Blanca al principio de la historia?", opciones: ["Era muy tímida", "Era muy amable", "Era mandona y pesada", "Era miedosa"], correcta: 2 },
+                    { q: "¿Por qué Pedro estaba nervioso de presentarle a Blanca a Clemencia?", opciones: ["Porque Blanca no sabía hablar", "Temía que Blanca la mirara en menos por ser pobre", "Porque a Blanca no le gustaban las niñas", "Porque Blanca era un fantasma"], correcta: 1 }
+                ]
+            },
+            {
+                nivel: 2,
+                titulo: "Helados, Balsa y Peligros",
+                premio: { icono: "🛟", nombre: "Salvavidas de Oro" },
+                preguntas: [
+                    { q: "¿Cómo se llamaban las jóvenes que regalaban helados?", opciones: ["Ana, Mía y Sibutramina", "María, Josefina y Laura", "Blanca, Clemencia y Sofía", "Bob, Ben y Macanudo"], correcta: 0 },
+                    { q: "¿Cómo se llamaban los helados que regalaban?", opciones: ["Helados Macanudos", "Engordelados", "Dulce Pereza", "Helados Bob"], correcta: 1 },
+                    { q: "¿Por qué las promotoras corrían y saltaban por la arena?", opciones: ["Porque hacían ejercicio", "Porque la arena estaba muy caliente y andaban descalzas", "Para arrancar de los niños", "Porque jugaban a las carreras"], correcta: 1 },
+                    { q: "¿Cuántos helados les dieron a cada niño?", opciones: ["Uno", "Dos", "Tres", "Cuatro"], correcta: 3 },
+                    { q: "¿Qué hizo Blanca en la playa para ganarle a Clemencia y llegar primero al mar?", opciones: ["Corrió más rápido", "Le hizo trampa y la botó a la arena", "Tomó un atajo", "Le pidió a Pedro que la llevara"], correcta: 1 },
+                    { q: "¿A dónde nadaron los niños después de comer los helados?", opciones: ["A la orilla", "A la casa de Pedro", "A una balsa de madera que flotaba", "A la isla seca"], correcta: 2 },
+                    { q: "¿Qué le pasó a Blanca en la balsa cuando la movieron fuerte?", opciones: ["Se durmió", "Devolvió todo el helado porque se mareó", "Se cayó al agua", "Se puso a bailar"], correcta: 1 },
+                    { q: "¿Quién rescató a los niños cuando ya no tenían fuerzas para nadar?", opciones: ["El señor salvavidas", "El papá de Pedro", "Don Macanudo", "Las promotoras"], correcta: 2 },
+                    { q: "¿Qué hacía el señor salvavidas mientras los niños estaban en peligro?", opciones: ["Conversaba con las lindas promotoras", "Dormía en la arena", "Comía Engordelados", "Nadó a rescatarlos primero"], correcta: 0 },
+                    { q: "¿Cómo miró el papá de Blanca a Don Macanudo después del rescate?", opciones: ["Con ojos de agradecimiento", "Con ojos de ira y dientes de rabia", "Con lágrimas de felicidad", "No lo miró"], correcta: 1 }
+                ]
+            },
+            {
+                nivel: 3,
+                titulo: "El Sol, la B y la Fogata",
+                premio: { icono: "🌟", nombre: "Estrella Brillante" },
+                preguntas: [
+                    { q: "¿Qué letra le dibujó Blanca a Pedro en el pecho con bloqueador solar mientras dormía?", opciones: ["Una C", "Una P", "Una B", "Una A"], correcta: 2 },
+                    { q: "¿Cómo reaccionó Pedro al ver lo que Blanca le había hecho en el pecho?", opciones: ["Le dio risa", "Se indignó y la fue a encarar", "Le dio las gracias", "No le importó"], correcta: 1 },
+                    { q: "¿Qué nombre tenía la crema que le echaron a Clemencia para las quemaduras de sol?", opciones: ["Crema Bob", "Antisol", "Bloqueador Macanudo", "Crema Fría"], correcta: 1 },
+                    { q: "¿Quién organizó la gran fogata nocturna en la playa?", opciones: ["El papá de Pedro", "El señor salvavidas", "Don Macanudo", "Blanca"], correcta: 2 },
+                    { q: "¿Qué pasó con la fogata cuando las llamas crecieron mucho?", opciones: ["Se apagó sola", "Se derrumbó y saltaron chispas por todas partes", "Quemó la casa de Blanca", "Llegaron los bomberos"], correcta: 1 },
+                    { q: "¿Qué accidente sufrió Blanca en la fogata?", opciones: ["Se le quemó un poco la chasquilla/flequillo", "Se quemó un pie", "Se le quemó el vestido", "No le pasó nada"], correcta: 0 },
+                    { q: "¿Qué hizo Don Macanudo para apagarle el fuego a Blanca?", opciones: ["Le tiró agua de mar", "Le tiró arena", "Saltó sobre ella y le tapó la cabeza con una manta", "Sopló muy fuerte"], correcta: 2 },
+                    { q: "¿Qué le gritó Blanca a Don Macanudo después del accidente de la fogata?", opciones: ["Gracias por salvararme", "Eres mi héroe", "Desgraciado, hombre loco, retrasado", "No te quiero ver más"], correcta: 2 },
+                    { q: "¿Qué quería hacer el papá de Blanca en la comisaría al día siguiente?", opciones: ["Premiar a Don Macanudo", "Meter a Don Macanudo a la cárcel", "Pagar una multa", "Felicitar al salvavidas"], correcta: 1 },
+                    { q: "¿Qué escultura ganó el concurso de castillos de arena?", opciones: ["Una sirena", "Un estadio de fútbol", "Un tiburón", "Un palacio"], correcta: 1 }
+                ]
+            },
+            {
+                nivel: 4,
+                titulo: "Terror, Caballos y Picaduras",
+                premio: { icono: "🐎", nombre: "Caballo Fantástico" },
+                preguntas: [
+                    { q: "¿Qué hizo Blanca con el estadio de arena ganador?", opciones: ["Le sacó una foto", "Lo felicitó", "Saltó encima gritando 'Gol' y lo destruyó", "Le puso una bandera"], correcta: 2 },
+                    { q: "¿Dónde se juntaron a contar historias de terror?", opciones: ["En la casa de Pedro", "En la playa", "En una cabaña abandonada sobre las rocas", "En la plaza"], correcta: 2 },
+                    { q: "Según la historia de Don Macanudo, ¿a quién le pidió el monstruo Winkún la habilidad de respirar aire?", opciones: ["A una sirena", "A Poseidón", "A un pescador", "Al sol"], correcta: 1 },
+                    { q: "¿Qué historia aterradora contó Blanca?", opciones: ["La de un pirata", "La de un fantasma", "La de un hombre malo que asaltó esa cabaña y mató a los padres de una niña", "La de un extraterrestre"], correcta: 2 },
+                    { q: "En el paseo, ¿qué animal montó Don Macanudo?", opciones: ["Un caballo blanco", "Una yegua", "Un burro (pollino)", "Un poni"], correcta: 2 },
+                    { q: "¿Por qué Clemencia terminó subiéndose al mismo caballo que Pedro?", opciones: ["Porque su yegua se escapó", "Porque el burro de Don Macanudo se empacó y él tuvo que usar la yegua de ella", "Porque tenía miedo", "Porque quería ir más rápido"], correcta: 1 },
+                    { q: "¿Qué gran hazaña lograron Pedro y Clemencia en el caballo alazán?", opciones: ["Correr más rápido que el viento", "Saltar un canal de agua volando por el aire", "Encontrar un tesoro", "Rescatar a Don Macanudo"], correcta: 1 },
+                    { q: "En el picnic, ¿qué insecto se tragó Don Macanudo sin querer?", opciones: ["Una mosca", "Una araña", "Una abeja", "Una hormiga"], correcta: 2 },
+                    { q: "¿Qué animal marino picó a Clemencia mientras nadaba en el mar?", opciones: ["Un tiburón", "Un cangrejo", "Una medusa", "Una mantarraya"], correcta: 2 },
+                    { q: "¿Qué descubrió Clemencia en la pieza de Blanca?", opciones: ["Que Blanca no tenía cama", "Que parecía una juguetería llena de regalos", "Que estaba muy sucia", "Que tenía muchos libros"], correcta: 1 }
+                ]
+            },
+            {
+                nivel: 5,
+                titulo: "El Terremoto y el Gran Final",
+                premio: { icono: "🏆", nombre: "Copa Macanuda" },
+                preguntas: [
+                    { q: "¿Qué evento de la naturaleza asustó a todos en la playa un día de mucho calor?", opciones: ["Un huracán", "Un terremoto muy fuerte", "Una erupción volcánica", "Un tornado"], correcta: 1 },
+                    { q: "¿Hacia dónde llevó Don Macanudo a Blanca para protegerla de la alerta de tsunami?", opciones: ["Al mar", "Al bosque", "A su casa (la choza regalona) en lo alto del cerro", "A la comisaría"], correcta: 2 },
+                    { q: "¿De qué acusó el papá de Blanca a Don Macanudo cuando llegó?", opciones: ["De robarle juguetes", "De haber secuestrado a Blanca", "De asustar a su hija", "De empujar a Blanca"], correcta: 1 },
+                    { q: "En el juicio, ¿qué objeto sacó la mamá de Clemencia y le pidió que se lo entregara al papá de Blanca?", opciones: ["Una carta", "Un caballo de juguete", "Una foto antigua", "Un collar"], correcta: 1 },
+                    { q: "¿De quién era realmente ese caballo de juguete en el pasado?", opciones: ["De Don Macanudo", "De la mamá de Clemencia", "Del papá de Blanca, quien se lo regaló al papá de Clemencia cuando eran niños", "De Pedro"], correcta: 2 },
+                    { q: "¿Qué sintió el papá de Blanca al reconocer el juguete?", opciones: ["Más rabia", "Emoción, recordando que de niño era bueno y su alma se había vuelto amarga", "No le importó", "Sintió miedo"], correcta: 1 },
+                    { q: "¿Qué decisión tomó el papá de Blanca en el juicio tras recordar su infancia?", opciones: ["Retiró los cargos, pidió disculpas y cambió su actitud", "Exigió más castigo", "Se fue corriendo", "Rompió el juguete"], correcta: 0 },
+                    { q: "¿Qué trabajo le ofreció el papá de Blanca a Don Macanudo al final?", opciones: ["Director del colegio", "Jardinero de su casa", "Jefe de policía", "Chofer"], correcta: 1 },
+                    { q: "¿Qué anunciaron que iban a construir en honor a Don Macanudo?", opciones: ["Un hospital", "Una cancha de fútbol con su nombre y una escultura", "Una estatua de oro", "Un barco"], correcta: 1 },
+                    { q: "Al final de la historia, cuando son grandes, ¿con quién se casa Clemencia?", opciones: ["Con Tomás", "Con Don Macanudo", "Con Pedro", "Con un salvavidas"], correcta: 2 }
+                ]
+            }
+        ];
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('inicio');
+            
+            // Modos de Juego Clásico
+            const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
+            const [quizScore, setQuizScore] = useState(0);
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [showLevelResult, setShowLevelResult] = useState(false);
+            const [premios, setPremios] = useState([]);
+            const [showFinalVictory, setShowFinalVictory] = useState(false);
+
+            // Modo Scroll Infinito (TikTok Style)
+            const [feedQuestions, setFeedQuestions] = useState([]);
+            const [feedAnswers, setFeedAnswers] = useState({});
+
+            useEffect(() => {
+                const allQuestions = nivelesQuiz.flatMap(n => n.preguntas);
+                // Clonamos 3 veces las 50 preguntas y las desordenamos
+                const infiniteArray = [...allQuestions, ...allQuestions, ...allQuestions]
+                    .sort(() => Math.random() - 0.5)
+                    .map((q, index) => ({ ...q, id: index }));
+                setFeedQuestions(infiniteArray);
+            }, []);
+
+            const handleAnswerClassic = (index) => {
+                const currentNivel = nivelesQuiz[currentLevelIndex];
+                if (index === currentNivel.preguntas[currentQuestion].correcta) {
+                    setQuizScore(quizScore + 1);
+                }
+                if (currentQuestion + 1 < currentNivel.preguntas.length) {
+                    setCurrentQuestion(currentQuestion + 1);
+                } else {
+                    setShowLevelResult(true);
+                }
+            };
+
+            const nextLevel = () => {
+                const currentNivel = nivelesQuiz[currentLevelIndex];
+                if (quizScore >= 6) {
+                    setPremios([...premios, currentNivel.premio]);
+                }
+                if (currentLevelIndex + 1 < nivelesQuiz.length) {
+                    setCurrentLevelIndex(currentLevelIndex + 1);
+                    setQuizScore(0);
+                    setCurrentQuestion(0);
+                    setShowLevelResult(false);
+                } else {
+                    setShowFinalVictory(true);
+                }
+            };
+
+            const restartQuiz = () => {
+                setCurrentLevelIndex(0);
+                setQuizScore(0);
+                setCurrentQuestion(0);
+                setShowLevelResult(false);
+                setShowFinalVictory(false);
+                setPremios([]);
+            };
+
+            const handleFeedAnswer = (questionId, selectedOptionIndex) => {
+                setFeedAnswers(prev => ({
+                    ...prev,
+                    [questionId]: selectedOptionIndex
+                }));
+            };
+
+            const currentNivel = nivelesQuiz[currentLevelIndex];
+
+            return (
+                <div className="min-h-screen text-slate-800 font-sans pb-20">
+                    <header className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 shadow-lg rounded-b-3xl">
+                        <h1 className="text-3xl font-extrabold text-center flex items-center justify-center gap-2">
+                            <span className="text-yellow-300">⭐</span>
+                            ¡Repaso de don Macanudo!
+                            <span className="text-yellow-300">⭐</span>
+                        </h1>
+                        <p className="text-center mt-2 text-pink-100 font-medium text-lg">Guía de estudio: Don Macanudo</p>
+                    </header>
+
+                    <main className="max-w-4xl mx-auto p-4 mt-4">
+                        
+                        <div className="flex flex-wrap justify-center gap-2 mb-8 bg-white p-3 rounded-3xl shadow-sm">
+                            <button onClick={() => setActiveTab('inicio')} className={`px-4 py-2 rounded-xl flex items-center gap-2 font-bold transition-all ${activeTab === 'inicio' ? 'bg-purple-100 text-purple-700' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                🏠 Historia
+                            </button>
+                            <button onClick={() => setActiveTab('personajes')} className={`px-4 py-2 rounded-xl flex items-center gap-2 font-bold transition-all ${activeTab === 'personajes' ? 'bg-blue-100 text-blue-700' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                👥 Personajes
+                            </button>
+                            <button onClick={() => setActiveTab('ensenanzas')} className={`px-4 py-2 rounded-xl flex items-center gap-2 font-bold transition-all ${activeTab === 'ensenanzas' ? 'bg-pink-100 text-pink-700' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                💖 Enseñanzas
+                            </button>
+                            <button onClick={() => setActiveTab('quiz')} className={`px-4 py-2 rounded-xl flex items-center gap-2 font-bold transition-all ${activeTab === 'quiz' ? 'bg-yellow-100 text-yellow-700' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                ❓ Niveles
+                            </button>
+                            <button onClick={() => setActiveTab('scroll')} className={`px-4 py-2 rounded-xl flex items-center gap-2 font-bold transition-all ${activeTab === 'scroll' ? 'bg-orange-100 text-orange-600 border-2 border-orange-200 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                ⚡ ¡Repaso Infinito!
+                            </button>
+                        </div>
+
+                        {activeTab === 'inicio' && (
+                            <div className="space-y-6 animate-fade-in">
+                                <div className="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-purple-400">
+                                    <h2 className="text-2xl font-bold text-purple-600 flex items-center gap-2 mb-4">📖 El Comienzo</h2>
+                                    <p className="text-lg leading-relaxed text-slate-700">{resumen.comienzo}</p>
+                                </div>
+                                <div className="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-pink-400">
+                                    <h2 className="text-2xl font-bold text-pink-600 flex items-center gap-2 mb-4">📖 El Desarrollo</h2>
+                                    <p className="text-lg leading-relaxed text-slate-700">{resumen.desarrollo}</p>
+                                </div>
+                                <div className="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-yellow-400">
+                                    <h2 className="text-2xl font-bold text-yellow-600 flex items-center gap-2 mb-4">📖 El Final</h2>
+                                    <p className="text-lg leading-relaxed text-slate-700">{resumen.final}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'personajes' && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
+                                {personajes.map((p, i) => (
+                                    <div key={i} className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex gap-4 items-start">
+                                        <div className="text-5xl">{p.emoji}</div>
+                                        <div>
+                                            <h3 className="text-xl font-bold text-blue-600 mb-1">{p.nombre}</h3>
+                                            <p className="text-slate-600">{p.desc}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {activeTab === 'ensenanzas' && (
+                            <div className="space-y-4 animate-fade-in">
+                                {ensenanzas.map((e, i) => (
+                                    <div key={i} className={`p-6 rounded-3xl shadow-sm ${i === ensenanzas.length -1 ? 'bg-gradient-to-r from-pink-100 to-purple-100 border-2 border-pink-200' : 'bg-white'}`}>
+                                        <h3 className={`text-xl font-bold mb-2 flex items-center gap-2 ${i === ensenanzas.length -1 ? 'text-pink-600' : 'text-purple-600'}`}>
+                                            {i === ensenanzas.length -1 ? '⭐' : '✅'}
+                                            {e.titulo}
+                                        </h3>
+                                        <p className="text-lg text-slate-700">{e.texto}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {activeTab === 'scroll' && (
+                            <div className="animate-fade-in flex flex-col items-center">
+                                <div className="mb-4 text-center">
+                                    <h2 className="text-2xl font-black text-orange-600 flex justify-center items-center gap-2">
+                                        ⚡ Modo Scroll Dopamina
+                                    </h2>
+                                    <p className="text-slate-500 font-medium mt-1">¡Desliza hacia arriba para la siguiente! 📱👇</p>
+                                </div>
+
+                                <div className="relative w-full max-w-md h-[75vh] md:h-[650px] bg-slate-900 rounded-[2.5rem] border-[10px] border-slate-800 overflow-hidden shadow-2xl flex flex-col">
+                                    <div className="absolute top-0 inset-x-0 h-6 bg-slate-800 rounded-b-3xl w-1/3 mx-auto z-20"></div>
+                                    
+                                    <div className="flex-1 overflow-y-auto snap-y snap-mandatory scroll-smooth no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                                        {feedQuestions.map((pregunta, index) => {
+                                            const answeredIndex = feedAnswers[pregunta.id];
+                                            const isAnswered = answeredIndex !== undefined;
+                                            const isCorrect = isAnswered && answeredIndex === pregunta.correcta;
+
+                                            return (
+                                                <div key={pregunta.id} className="h-full w-full snap-start snap-always flex flex-col justify-center items-center p-5 bg-gradient-to-b from-slate-50 to-slate-200 relative">
+                                                    <div className={`bg-white rounded-3xl shadow-xl w-full p-6 transition-all duration-300 ${isAnswered ? 'scale-[0.98]' : 'scale-100'}`}>
+                                                        <div className="flex justify-between items-center mb-4 text-xs font-bold text-slate-400">
+                                                            <span className="bg-slate-100 px-3 py-1 rounded-full">Pregunta Rápida ⚡</span>
+                                                        </div>
+
+                                                        <h3 className="text-xl font-extrabold text-slate-800 mb-6 text-center leading-snug">
+                                                            {pregunta.q}
+                                                        </h3>
+
+                                                        <div className="space-y-3">
+                                                            {pregunta.opciones.map((opcion, oIndex) => {
+                                                                let btnClass = "border-2 border-slate-100 text-slate-600 hover:border-purple-300 hover:bg-purple-50";
+                                                                
+                                                                if (isAnswered) {
+                                                                    if (oIndex === pregunta.correcta) {
+                                                                        btnClass = "border-4 border-green-500 bg-green-100 text-green-800 font-bold shadow-lg scale-[1.02] transform transition-transform";
+                                                                    } else if (oIndex === answeredIndex) {
+                                                                        btnClass = "border-2 border-red-300 bg-red-50 text-red-400 opacity-60";
+                                                                    } else {
+                                                                        btnClass = "border-2 border-slate-100 opacity-40";
+                                                                    }
+                                                                }
+
+                                                                return (
+                                                                    <button 
+                                                                        key={oIndex}
+                                                                        disabled={isAnswered}
+                                                                        onClick={() => handleFeedAnswer(pregunta.id, oIndex)}
+                                                                        className={`w-full text-left p-4 rounded-2xl transition-all font-medium text-[15px] sm:text-lg flex justify-between items-center ${btnClass}`}
+                                                                    >
+                                                                        <span>{opcion}</span>
+                                                                        {!isAnswered && <span className="text-slate-300 flex-shrink-0">➡️</span>}
+                                                                        {isAnswered && oIndex === pregunta.correcta && <span className="text-green-600 flex-shrink-0">✅</span>}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+
+                                                        {isAnswered && (
+                                                            <div className="mt-5 animate-fade-in">
+                                                                {isCorrect ? (
+                                                                    <div className="bg-green-100 p-4 rounded-2xl border-2 border-green-400 text-center animate-bounce-short shadow-inner">
+                                                                        <p className="text-4xl mb-1">🎉🏆🌟</p>
+                                                                        <p className="text-green-800 font-black text-xl uppercase tracking-wider">¡Excelente!</p>
+                                                                        <p className="text-green-700 text-sm font-bold mt-1">Eres genial 🧠</p>
+                                                                        <p className="text-xs text-green-500 mt-3 font-bold uppercase animate-pulse">👇 Desliza para la siguiente 👇</p>
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="bg-red-50 p-4 rounded-2xl border-2 border-red-400 text-center shadow-inner">
+                                                                        <p className="text-3xl mb-1">📖🧐</p>
+                                                                        <p className="text-red-600 font-black text-lg uppercase tracking-wider">¡Ups! Te equivocaste</p>
+                                                                        <p className="text-slate-700 text-sm font-medium mt-2">La respuesta correcta que aparece en el libro es:</p>
+                                                                        <div className="bg-white border-2 border-red-200 p-3 rounded-xl mt-2 shadow-sm">
+                                                                            <p className="text-red-700 font-black text-md">
+                                                                                "{pregunta.opciones[pregunta.correcta]}"
+                                                                            </p>
+                                                                        </div>
+                                                                        <p className="text-xs text-slate-500 mt-4 font-bold">Anota esto y ¡desliza hacia abajo para intentar otra! 👇</p>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'quiz' && (
+                            <div className="bg-white p-6 md:p-10 rounded-3xl shadow-xl border-t-8 border-yellow-400 animate-fade-in text-center">
+                                {premios.length > 0 && !showFinalVictory && (
+                                    <div className="mb-6 p-4 bg-yellow-50 rounded-2xl flex flex-wrap justify-center gap-4 border border-yellow-200">
+                                        <p className="w-full text-sm font-bold text-yellow-600 mb-1">¡Tus Premios Ganados!</p>
+                                        {premios.map((p, i) => (
+                                            <div key={i} className="flex flex-col items-center animate-bounce-short">
+                                                <span className="text-3xl">{p.icono}</span>
+                                                <span className="text-xs font-bold text-slate-600">{p.nombre}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {showFinalVictory ? (
+                                    <div className="py-10 flex flex-col items-center animate-fade-in">
+                                        <div className="text-[100px] mb-4 animate-spin-slow">⭐</div>
+                                        <h2 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-4">
+                                            ¡CAMPEONA ABSOLUTA!
+                                        </h2>
+                                        <p className="text-xl text-slate-700 mb-6 max-w-lg">
+                                            Has completado los 5 niveles y respondido las 50 preguntas. Demostraste que conoces cada detalle del libro "Don Macanudo". 
+                                            ¡Ese 7.0 ya es tuyo!
+                                        </p>
+                                        
+                                        <div className="bg-purple-50 p-6 rounded-3xl w-full mb-8 border border-purple-200">
+                                            <h3 className="text-2xl font-bold text-purple-700 mb-4">🏆 Tu Vitrina de Trofeos 🏆</h3>
+                                            <div className="flex flex-wrap justify-center gap-6">
+                                                {premios.map((p, i) => (
+                                                    <div key={i} className="flex flex-col items-center bg-white p-4 rounded-2xl shadow-sm">
+                                                        <span className="text-5xl mb-2">{p.icono}</span>
+                                                        <span className="text-sm font-bold text-slate-700">{p.nombre}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <button onClick={restartQuiz} className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-4 px-10 rounded-full shadow-xl transition-transform transform hover:scale-105 text-lg">
+                                            Volver a Jugar
+                                        </button>
+                                    </div>
+                                ) : !showLevelResult ? (
+                                    <>
+                                        <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                                            <span className="bg-purple-100 text-purple-800 px-5 py-2 rounded-full font-bold text-sm border border-purple-200">
+                                                Nivel {currentNivel.nivel}: {currentNivel.titulo}
+                                            </span>
+                                            <div className="flex items-center gap-4">
+                                                <span className="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full font-bold text-sm">
+                                                    Pregunta {currentQuestion + 1} de {currentNivel.preguntas.length}
+                                                </span>
+                                                <span className="text-slate-500 font-bold bg-slate-100 px-4 py-1 rounded-full">Aciertos: {quizScore}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <h2 className="text-2xl font-bold text-slate-800 mb-8 min-h-[80px] flex items-center justify-center">
+                                            {currentNivel.preguntas[currentQuestion].q}
+                                        </h2>
+                                        
+                                        <div className="space-y-3">
+                                            {currentNivel.preguntas[currentQuestion].opciones.map((opcion, index) => (
+                                                <button 
+                                                    key={index}
+                                                    onClick={() => handleAnswerClassic(index)}
+                                                    className="w-full text-left p-4 rounded-2xl border-2 border-slate-100 hover:border-purple-300 hover:bg-purple-50 transition-all font-medium text-lg flex items-center justify-between group"
+                                                >
+                                                    <span>{opcion}</span>
+                                                    <span className="text-slate-300 group-hover:text-purple-500 flex-shrink-0">➡️</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="py-10 flex flex-col items-center animate-fade-in">
+                                        {quizScore >= 6 ? (
+                                            <>
+                                                <div className="text-[80px] mb-4 text-yellow-400">🏆</div>
+                                                <h2 className="text-3xl font-bold text-slate-800 mb-2">¡Nivel {currentNivel.nivel} Superado!</h2>
+                                                <p className="text-xl text-slate-600 mb-4">Acertaste <span className="font-bold text-2xl text-purple-600">{quizScore} de {currentNivel.preguntas.length}</span></p>
+                                                
+                                                <div className="bg-yellow-50 p-6 rounded-3xl border border-yellow-200 mb-8 animate-bounce-short">
+                                                    <p className="text-lg font-bold text-yellow-700 mb-2">¡Has ganado un premio!</p>
+                                                    <div className="text-6xl mb-2">{currentNivel.premio.icono}</div>
+                                                    <p className="text-xl font-bold text-slate-800">{currentNivel.premio.nombre}</p>
+                                                </div>
+
+                                                <button onClick={nextLevel} className="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                                                    {currentLevelIndex + 1 < nivelesQuiz.length ? "Siguiente Nivel ➡️" : "Ver Resultado Final 🏆"}
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="text-[80px] mb-4 text-pink-400">💖</div>
+                                                <h2 className="text-3xl font-bold text-slate-800 mb-2">¡Casi casi!</h2>
+                                                <p className="text-xl text-slate-600 mb-6">Acertaste <span className="font-bold text-2xl text-pink-600">{quizScore} de {currentNivel.preguntas.length}</span></p>
+                                                <p className="text-lg text-slate-500 mb-8 max-w-md">
+                                                    Necesitas al menos 6 aciertos para ganar el premio de este nivel. ¡No te rindas, tú puedes sacarte ese 7.0!
+                                                </p>
+
+                                                <button 
+                                                    onClick={() => {
+                                                        setQuizScore(0);
+                                                        setCurrentQuestion(0);
+                                                        setShowLevelResult(false);
+                                                    }} 
+                                                    className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105"
+                                                >
+                                                    Reintentar Nivel 🔄
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
